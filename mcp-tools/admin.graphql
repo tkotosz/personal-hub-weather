@@ -1,0 +1,17 @@
+# The service's tools (personal-hub contract/mcp-tools.md): one named operation per tool; inputs come
+# from the variables, descriptions from the directive and the schema.
+
+query WeatherForecast($place: String, $hours: Int = 24)
+@mcpTool(name: "weather_forecast", description: "The weather and its forecast at a place the owner follows (its name; their first place without one): now, the coming hours (at most 48) and a week of days. Temperatures in Celsius, wind in meters per second (times 3.6 is km/h), precipitation in millimeters. Null when no such place is followed.") {
+  weather(place: $place) {
+    name region timeZone updatedAt failing
+    current { at temperatureCelsius feelsLikeCelsius sky wind { metersPerSecond gustsMetersPerSecond directionDegrees } }
+    hours(first: $hours) { startsAt temperatureCelsius sky precipitationChancePercent precipitationMillimeters wind { metersPerSecond gustsMetersPerSecond directionDegrees } }
+    days { day highCelsius lowCelsius sky precipitationChancePercent precipitationMillimeters gustsMetersPerSecond uvIndex sunriseAt sunsetAt }
+  }
+}
+
+query WeatherPlaces
+@mcpTool(name: "weather_places", description: "The places whose weather the owner follows, in their order, with the weather now.") {
+  weatherPlaces { id name region timeZone updatedAt current { temperatureCelsius sky } }
+}
